@@ -28,6 +28,7 @@ Week 8 lectures.
 | `store/expenses-context.js` | `addExpense()` now returns the new expense's id so the notification can link to it |
 | `app/(tabs)/index.tsx` | Calls the hook from the `ExpensesOverview` screen |
 | `app.json` | `expo-notifications` config plugin (monochrome status bar icon, accent color, default channel) and the exact-alarm permissions, so the 5-second timer fires on time instead of being delayed by Android's inexact alarms |
+| `util/date.js` | Separate fix for a bug already in the Week 4 code: dates showed one day early in US time zones, and each Update moved them back another day |
 
 Everything else is the original Week 4 code, unchanged. The first commit in
 the history is the untouched lecture code, so `git diff` against it shows
