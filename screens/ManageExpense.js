@@ -6,6 +6,10 @@ import Button from '../components/ui/Button';
 import IconButton from '../components/ui/IconButton';
 import { GlobalStyles } from '../constants/styles';
 import { ExpensesContext } from '../store/expenses-context';
+import {
+  cancelExpenseNotificationsAsync,
+  scheduleExpenseNotificationAsync,
+} from '../util/notifications';
 
 function ManageExpense({ route, navigation }) {
   const expensesCtx = useContext(ExpensesContext);
@@ -25,6 +29,10 @@ function ManageExpense({ route, navigation }) {
 
   function deleteExpenseHandler() {
     expensesCtx.deleteExpense(editedExpenseId);
+    // Assignment 10: remove this expense's notifications (see util/notifications.js).
+    cancelExpenseNotificationsAsync(editedExpenseId).catch((error) =>
+      console.warn('Could not cancel the expense notification:', error)
+    );
     navigation.goBack();
   }
 
@@ -33,11 +41,21 @@ function ManageExpense({ route, navigation }) {
   }
 
   function confirmHandler(expenseData) {
+    let expenseId = editedExpenseId;
     if (isEditing) {
       expensesCtx.updateExpense(editedExpenseId, expenseData);
     } else {
-      expensesCtx.addExpense(expenseData);
+      expenseId = expensesCtx.addExpense(expenseData);
     }
+
+    // Assignment 10: schedule the local notification for this save. It runs
+    // in the background, so the screen closes right away. If scheduling
+    // fails, the expense is still saved.
+    scheduleExpenseNotificationAsync({ ...expenseData, id: expenseId }, isEditing)
+      .catch((error) =>
+        console.warn('Could not schedule the expense notification:', error)
+      );
+
     navigation.goBack();
   }
 

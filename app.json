@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "FormInputManagement",
+    "name": "Expense Tracker",
     "slug": "FormInputManagement",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -19,7 +19,12 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "edu.ou.acs5413.expensetracker",
+      "permissions": [
+        "android.permission.USE_EXACT_ALARM",
+        "android.permission.SCHEDULE_EXACT_ALARM"
+      ]
     },
     "web": {
       "output": "static",
@@ -37,6 +42,14 @@
           "dark": {
             "backgroundColor": "#000000"
           }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-monochrome.png",
+          "color": "#3e04c3",
+          "defaultChannel": "expense-updates"
         }
       ]
     ],

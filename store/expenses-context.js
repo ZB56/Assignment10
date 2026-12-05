@@ -59,7 +59,7 @@ const DUMMY_EXPENSES = [
 
 export const ExpensesContext = createContext({
   expenses: [],
-  addExpense: ({ description, amount, date }) => {},
+  addExpense: ({ description, amount, date }) => '',
   deleteExpense: (id) => {},
   updateExpense: (id, { description, amount, date }) => {},
 });
@@ -67,8 +67,9 @@ export const ExpensesContext = createContext({
 function expensesReducer(state, action) {
   switch (action.type) {
     case 'ADD':
-      const id = new Date().toString() + Math.random().toString();
-      return [{ ...action.payload, id: id }, ...state];
+      // The id is now created in addExpense(), not here, so the caller gets
+      // it back and can attach it to the notification.
+      return [action.payload, ...state];
     case 'UPDATE':
       const updatableExpenseIndex = state.findIndex(
         (expense) => expense.id === action.payload.id
@@ -88,8 +89,12 @@ function expensesReducer(state, action) {
 function ExpensesContextProvider({ children }) {
   const [expensesState, dispatch] = useReducer(expensesReducer, DUMMY_EXPENSES);
 
+  // Returns the new expense's id. The Assignment 10 notification needs it so
+  // that tapping the notification opens this expense.
   function addExpense(expenseData) {
-    dispatch({ type: 'ADD', payload: expenseData });
+    const id = new Date().toString() + Math.random().toString();
+    dispatch({ type: 'ADD', payload: { ...expenseData, id: id } });
+    return id;
   }
 
   function deleteExpense(id) {

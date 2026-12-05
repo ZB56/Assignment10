@@ -1,50 +1,46 @@
-# Welcome to your Expo app 👋
+# Expense Tracker with Local Notifications (ACS 5413, Assignment 10)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+This is the **Week 4 Expense Tracker** (Form Input Management) from the lectures,
+revised to add a **local notification** with `expo-notifications`, following the
+Week 8 lectures.
 
-## Get started
+## What the notification does
 
-1. Install dependencies
+- When you **add** or **update** an expense, the app schedules a local
+  notification for 5 seconds later: *"Expense added: $12.50 for "Lunch at the
+  Union". Tap to review it."*
+- It appears as a heads-up banner whether the app is open (foreground), in the
+  background, or closed.
+- **Tapping** the notification opens that expense in the Manage Expense screen.
+- **Deleting** an expense cancels its notification if it hasn't fired yet and
+  removes it from the tray if it has.
+- On Android 13+ the app asks for notification permission on first launch. If
+  permission is denied, the app works exactly as before; it just doesn't
+  schedule notifications.
 
-   ```bash
-   npm install
-   ```
+## Where the code is
 
-2. Start the app
+| File | What it does |
+| --- | --- |
+| `util/notifications.js` | Foreground handler (`setNotificationHandler`), the high-importance Android channel, the permission request, and the schedule and cancel helpers |
+| `hooks/use-expense-notifications.js` | Asks for permission on launch, sets up the received and response listeners, and handles a tap that launched the app from closed |
+| `screens/ManageExpense.js` | Schedules the notification after add or update, and cancels it on delete |
+| `store/expenses-context.js` | `addExpense()` now returns the new expense's id so the notification can link to it |
+| `app/(tabs)/index.tsx` | Calls the hook from the `ExpensesOverview` screen |
+| `app.json` | `expo-notifications` config plugin (monochrome status bar icon, accent color, default channel) and the exact-alarm permissions, so the 5-second timer fires on time instead of being delayed by Android's inexact alarms |
 
-   ```bash
-   npx expo start
-   ```
+Everything else is the original Week 4 code, unchanged. The first commit in
+the history is the untouched lecture code, so `git diff` against it shows
+exactly what Assignment 10 changed.
 
-In the output, you'll find options to open the app in a
+## Running it
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Like the Week 8 lecture code, this uses a **development build**. Expo Go dropped
+part of `expo-notifications` on Android in SDK 53.
 
 ```bash
-npm run reset-project
+npm install
+npx expo run:android   # builds the dev client, installs it on the emulator, and starts Metro
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Tested on an Android emulator (Pixel 8, API 37) with Expo SDK 54.

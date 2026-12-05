@@ -10,11 +10,17 @@ import AllExpenses from '../../screens/AllExpenses';
 import { GlobalStyles } from '../../constants/styles';
 import IconButton from '../../components/ui/IconButton';
 import ExpensesContextProvider from '../../store/expenses-context';
+import useExpenseNotifications from '../../hooks/use-expense-notifications';
 
 const Stack = createNativeStackNavigator();
 const BottomTabs = createBottomTabNavigator();
 
-function ExpensesOverview() {
+// Assignment 10: the hook goes here because this screen is always mounted
+// first and has the stack's navigation object, which it needs to open
+// ManageExpense when a notification is tapped.
+function ExpensesOverview({ navigation }: { navigation: any }) {
+  useExpenseNotifications(navigation);
+
   return (
     <BottomTabs.Navigator
       screenOptions={({ navigation }) => ({
